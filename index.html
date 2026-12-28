@@ -7,16 +7,24 @@
     <meta name="description" content="Discover premium shirts, bags and shoes at PopStore.">
     <title>PopStore | Wear It. Own It.</title>
 
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#F7F5EA">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
 
     <script src="js/main.js" defer></script>
+    <script src="js/home.js" defer></script>
 </head>
 
 <body>
@@ -25,9 +33,8 @@
     <header class="header">
         <nav class="navbar container">
 
-            <a href="index.html" class="logo">
-                <span class="logo-icon">P</span>
-                PopStore
+            <a href="index.html" class="logo" aria-label="PopStore home">
+                <img src="https://res.cloudinary.com/agev009j/image/upload/v1798196968/EA877A8C-E3E8-4884-983D-569729637A6C_Background_Removed.png" alt="PopStore">
             </a>
 
             <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
@@ -58,7 +65,8 @@
                 <span class="eyebrow">WELCOME TO POPSTORE</span>
 
                 <h1>
-                    Wear It.<br>
+                    See It.<br>
+                    Want It.<br>
                     <span>Own It.</span>
                 </h1>
 
@@ -96,7 +104,7 @@
 
 
         <!-- CATEGORY SECTION -->
-        <section class="categories section-padding container">
+        <section class="categories section-padding container" id="categorySection">
 
             <div class="section-heading">
                 <div>
@@ -110,10 +118,10 @@
                 </a>
             </div>
 
-            <div class="category-grid">
+            <div class="category-grid" id="categoryGrid">
 
                 <a href="marketplace.html?category=shirts" class="category-card">
-                    <img src="assets/images/shirt-category.jpg" alt="PopStore shirts">
+                    <img src="assets/images/classic-tee.jpg" alt="PopStore shirts">
                     <div class="category-info">
                         <h3>Shirts</h3>
                         <span>Explore Shirts →</span>
@@ -130,7 +138,7 @@
                 </a>
 
                 <a href="marketplace.html?category=shoes" class="category-card">
-                    <img src="assets/images/shoe-category.jpg" alt="PopStore shoes">
+                    <img src="assets/images/classic-sneakers.jpg" alt="PopStore shoes">
                     <div class="category-info">
                         <h3>Shoes</h3>
                         <span>Explore Shoes →</span>
@@ -143,7 +151,7 @@
 
 
         <!-- FEATURED PRODUCTS -->
-        <section class="featured section-padding">
+        <section class="featured section-padding" id="featuredSection">
 
             <div class="container">
 
@@ -159,7 +167,7 @@
                     </a>
                 </div>
 
-                <div class="featured-grid">
+                <div class="featured-grid" id="featuredGrid">
 
                     <article class="product-card">
                         <img src="https://res.cloudinary.com/agev009j/image/upload/v1798195444/Cream_Popstore_Bomb_Logo_Tee.png"
@@ -248,8 +256,9 @@
                 <a href="index.html">Home</a>
                 <a href="marketplace.html">Marketplace</a>
                 <a href="about.html">About</a>
-                <a href="contact.html">Contact</a>
-            </div>
+  <a href="contact.html">Contact</a>
+  <a href="admin/">Admin</a>
+  </div>
 
             <div class="footer-copy">
                 © <span id="year"></span> PopStore. All rights reserved.
