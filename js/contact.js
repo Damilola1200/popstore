@@ -1,6 +1,6 @@
 
-const ADMIN_WHATSAPP = "234XXXXXXXXXX";
-const ADMIN_EMAIL = "YOUR_ADMIN_EMAIL@example.com";
+const ADMIN_WHATSAPP = "08129229896";
+const ADMIN_EMAIL = "Bolajianifowose665@gmail.com";
 
 const contactForm = document.getElementById("contactForm");
 const whatsappBtn = document.getElementById("whatsappBtn");
