@@ -208,38 +208,124 @@ app.post(
 
 app.use("/api", catalogRouter);
 
+const PUBLIC_PAGES = {
+  "/": "index.html",
+  "/marketplace": "marketplace.html",
+  "/about": "about.html",
+  "/contact": "contact.html",
+};
+
+const ADMIN_LOGIN_PAGE = "/admin/login";
+const ADMIN_LOGIN_FILE = "admin/login.html";
+
+const ADMIN_PAGES = {
+  "/admin": "admin/index.html",
+  "/admin/products": "admin/products.html",
+  "/admin/orders": "admin/orders.html",
+  "/admin/customers": "admin/customers.html",
+  "/admin/analytics": "admin/analytics.html",
+  "/admin/settings": "admin/settings.html",
+};
+
+const STATIC_DIRS = ["css", "js", "assets", "images", "admin/css", "admin/js"];
+
+const ROOT_FILES = [
+  "/favicon.ico",
+  "/favicon-16x16.png",
+  "/favicon-32x32.png",
+  "/apple-touch-icon.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/site.webmanifest",
+];
+
+// Legacy .html URLs (and /admin/) redirect permanently to their clean equivalents.
+function legacyRedirectTarget(pathname) {
+  if (pathname === "/admin/") return "/admin";
+  if (pathname === "/index.html") return "/";
+  if (pathname.endsWith("/index.html")) return pathname.slice(0, -"/index.html".length) || "/";
+  if (pathname.endsWith(".html")) return pathname.slice(0, -".html".length);
+  return null;
+}
+
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const target = legacyRedirectTarget(req.path);
+  if (!target) return next();
+  const queryIndex = req.originalUrl.indexOf("?");
+  const search = queryIndex === -1 ? "" : req.originalUrl.slice(queryIndex);
+  return res.redirect(301, target + search);
+});
+
 const PUBLIC_ADMIN_ASSET = /^\/admin\/(css|js)\//;
 
 function isPublicAdminPath(pathname) {
-  return (
-    pathname === "/admin/login" ||
-    pathname === "/admin/login.html" ||
-    PUBLIC_ADMIN_ASSET.test(pathname)
-  );
+  return pathname === ADMIN_LOGIN_PAGE || PUBLIC_ADMIN_ASSET.test(pathname);
 }
+
+function isAdminPagePath(pathname) {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+const hasPageMethod = (req) => req.method === "GET" || req.method === "HEAD";
 
 app.use(
   handle(async (req, res, next) => {
-    if (req.method !== "GET" && req.method !== "HEAD") return next();
-    if (!req.path.startsWith("/admin")) return next();
+    if (!hasPageMethod(req)) return next();
+    if (!isAdminPagePath(req.path)) return next();
     if (isPublicAdminPath(req.path)) return next();
-    if (!(await getSessionAdmin(req))) {
-      return res.redirect(302, "/admin/login.html");
+
+    let adminId = null;
+    try {
+      adminId = await getSessionAdmin(req);
+    } catch (error) {
+      console.error("[popstore] admin session check failed:", error?.message ?? error);
+      return res.redirect(302, `${ADMIN_LOGIN_PAGE}?status=unavailable`);
+    }
+    if (!adminId) {
+      clearSessionCookie(req, res);
+      return res.redirect(302, ADMIN_LOGIN_PAGE);
     }
     return next();
   }),
 );
 
-app.use(
-  express.static(ROOT, {
-    extensions: ["html"],
-    setHeaders(res, filePath) {
-      if (filePath.startsWith(path.join(ROOT, "admin"))) {
-        res.setHeader("Cache-Control", "no-store");
-      }
-    },
-  }),
-);
+app.get(Object.keys(PUBLIC_PAGES), (req, res, next) => {
+  res.sendFile(path.join(ROOT, PUBLIC_PAGES[req.path]), (error) => {
+    if (error) next(error);
+  });
+});
+
+app.get(ADMIN_LOGIN_PAGE, (req, res, next) => {
+  res.sendFile(path.join(ROOT, ADMIN_LOGIN_FILE), (error) => {
+    if (error) next(error);
+  });
+});
+
+app.get(Object.keys(ADMIN_PAGES), (req, res, next) => {
+  res.sendFile(path.join(ROOT, ADMIN_PAGES[req.path]), (error) => {
+    if (error) next(error);
+  });
+});
+
+for (const dir of STATIC_DIRS) {
+  app.use(
+    `/${dir}`,
+    express.static(path.join(ROOT, dir), {
+      index: false,
+      redirect: false,
+      setHeaders(res) {
+        if (dir.startsWith("admin/")) res.setHeader("Cache-Control", "no-store");
+      },
+    }),
+  );
+}
+
+app.get(ROOT_FILES, (req, res, next) => {
+  res.sendFile(path.join(ROOT, req.path), (error) => {
+    if (error) next(error);
+  });
+});
 
 app.use((req, res) => {
   if (req.path.startsWith("/api/")) {
@@ -259,6 +345,9 @@ app.use((error, req, res, _next) => {
   }
   if (req.path.startsWith("/api/")) {
     return res.status(500).json({ error: "Server error" });
+  }
+  if (isAdminPagePath(req.path) && hasPageMethod(req)) {
+    return res.redirect(302, `${ADMIN_LOGIN_PAGE}?status=unavailable`);
   }
   res.status(500).type("text/plain").send("Server error");
 });

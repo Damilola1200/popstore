@@ -74,7 +74,7 @@ async function apiRequest(url, options = {}) {
   });
 
   if (response.status === 401) {
-    window.location.replace("/admin/login.html");
+    window.location.replace("/admin/login");
     throw new Error("Your session has expired. Sign in again.");
   }
   if (response.status === 204) return null;
@@ -274,7 +274,7 @@ async function uploadImage(file) {
   });
 
   if (response.status === 401) {
-    window.location.replace("/admin/login.html");
+    window.location.replace("/admin/login");
     throw new Error("Your session has expired. Sign in again.");
   }
 
@@ -340,7 +340,7 @@ function renderCategoryCards() {
     return `<tr>
       <td>${image}</td>
       <td><span class="product-name-main">${escapeHtml(card.title)}</span></td>
-      <td class="product-category">marketplace.html?category=${escapeHtml(card.category)}</td>
+      <td class="product-category">marketplace?category=${escapeHtml(card.category)}</td>
       <td><div class="row-actions"><button class="row-action" type="button" data-card-action="edit" data-category="${escapeHtml(card.category)}">Edit</button><button class="row-action row-action-danger" type="button" data-card-action="delete" data-category="${escapeHtml(card.category)}">Delete</button></div></td>
     </tr>`;
   }).join("");

@@ -11,7 +11,7 @@ async function loadCatalogMetrics() {
       cache: "no-store",
     });
     if (response.status === 401) {
-      window.location.replace("/admin/login.html");
+      window.location.replace("/admin/login");
       return;
     }
     if (!response.ok) throw new Error("Catalog request failed");
