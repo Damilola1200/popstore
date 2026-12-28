@@ -47,7 +47,7 @@ async function checkSession() {
     if (!response.ok) throw new Error("Session check failed");
     const state = await response.json();
     if (state.authenticated) {
-      window.location.replace("/admin/");
+      window.location.replace("/admin");
       return;
     }
     if (state.setupRequired) showSetup();
@@ -71,7 +71,7 @@ loginForm?.addEventListener("submit", async (event) => {
       password: formData.get("password"),
     });
     if (result.ok) {
-      window.location.replace("/admin/");
+      window.location.replace("/admin");
       return;
     }
     setFeedback(loginFeedback, result.error ?? "Sign in failed. Try again.");
@@ -107,7 +107,7 @@ setupForm?.addEventListener("submit", async (event) => {
       password,
     });
     if (result.ok) {
-      window.location.replace("/admin/");
+      window.location.replace("/admin");
       return;
     }
     setFeedback(setupFeedback, result.error ?? "Setup failed. Try again.");

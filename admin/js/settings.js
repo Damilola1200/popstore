@@ -57,7 +57,7 @@ passwordForm?.addEventListener("submit", async (event) => {
     const data = await response.json().catch(() => ({}));
 
     if (response.status === 401 && data?.error === "Sign in to continue.") {
-      window.location.replace("/admin/login.html");
+      window.location.replace("/admin/login");
       return;
     }
     if (!response.ok) {

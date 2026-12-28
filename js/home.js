@@ -29,7 +29,7 @@ function renderCategories(categories) {
         const image = card.image
             ? `<img src="${escapeHtml(card.image)}" alt="PopStore ${escapeHtml(title.toLowerCase())}" loading="lazy">`
             : "";
-        return `<a href="marketplace.html?category=${encodeURIComponent(card.category)}" class="category-card">
+        return `<a href="/marketplace?category=${encodeURIComponent(card.category)}" class="category-card">
             ${image}
             <div class="category-info">
                 <h3>${escapeHtml(title)}</h3>
@@ -57,7 +57,7 @@ function renderFeatured(featured) {
             <div class="product-info">
                 <span>${escapeHtml(categoryLabel(product.category).toUpperCase())}</span>
                 <h3>${escapeHtml(product.name)}</h3>
-                <a href="marketplace.html" class="product-link">
+                <a href="/marketplace" class="product-link">
                     View Product →
                 </a>
             </div>

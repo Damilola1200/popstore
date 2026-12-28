@@ -37,7 +37,7 @@ async function hydrateAdminIdentity() {
     if (!response.ok) throw new Error("Session check failed");
     const state = await response.json();
     if (!state.authenticated) {
-      window.location.replace("/admin/login.html");
+      window.location.replace("/admin/login");
       return;
     }
     document.querySelectorAll("[data-admin-email]").forEach((node) => {
@@ -63,7 +63,7 @@ document.querySelectorAll("[data-signout]").forEach((button) => {
         credentials: "same-origin",
       });
     } finally {
-      window.location.replace("/admin/login.html");
+      window.location.replace("/admin/login");
     }
   });
 });
