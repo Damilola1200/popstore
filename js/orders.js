@@ -1,15 +1,3 @@
-
-// ==================================
-// POPSTORE ADMIN CONTACT SETTINGS
-// ==================================
-
-// Replace these with the real admin details.
-
-const ADMIN_WHATSAPP = "08129229896";
-
-const ADMIN_EMAIL = "Bolajianifowose665@gmail.com";
-
-
 // ==================================
 // ORDER FORM ELEMENTS
 // ==================================
@@ -17,60 +5,147 @@ const ADMIN_EMAIL = "Bolajianifowose665@gmail.com";
 const orderModal = document.getElementById("orderModal");
 const orderForm = document.getElementById("orderForm");
 
-const selectedProduct =
-    document.getElementById("selectedProduct");
+const modalTitle = document.getElementById("modalTitle");
+const modalDescription = document.getElementById("modalDescription");
 
-const orderType =
-    document.getElementById("orderType");
+const selectedProduct = document.getElementById("selectedProduct");
+const orderType = document.getElementById("orderType");
+const orderProductId = document.getElementById("orderProductId");
 
-const uploadGroup =
-    document.getElementById("uploadGroup");
+const optionsRow = document.getElementById("optionsRow");
+const sizeGroup = document.getElementById("sizeGroup");
+const orderSize = document.getElementById("orderSize");
+const colourGroup = document.getElementById("colourGroup");
+const orderColour = document.getElementById("orderColour");
 
-const referenceImage =
-    document.getElementById("referenceImage");
+const uploadGroup = document.getElementById("uploadGroup");
+const referenceImage = document.getElementById("referenceImage");
+const fileName = document.getElementById("fileName");
 
-const fileName =
-    document.getElementById("fileName");
+const customerName = document.getElementById("customerName");
+const customerPhone = document.getElementById("customerPhone");
+const customerAddress = document.getElementById("customerAddress");
+const productQuantity = document.getElementById("productQuantity");
+const orderNotes = document.getElementById("orderNotes");
 
-const orderResult =
-    document.getElementById("orderResult");
+const orderError = document.getElementById("orderError");
+const orderSubmit = document.getElementById("orderSubmit");
 
-const whatsappOrder =
-    document.getElementById("whatsappOrder");
+const orderResult = document.getElementById("orderResult");
+const orderResultTitle = document.getElementById("orderResultTitle");
+const confirmName = document.getElementById("confirmName");
+const confirmSummary = document.getElementById("confirmSummary");
+const confirmReference = document.getElementById("confirmReference");
+const confirmFollowUp = document.getElementById("confirmFollowUp");
+const confirmDone = document.getElementById("confirmDone");
 
-const emailOrder =
-    document.getElementById("emailOrder");
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+let activeProduct = null;
+
+
+// ==================================
+// HELPERS
+// ==================================
+
+function fillOptions(select, values, placeholder) {
+    select.innerHTML = "";
+    const placeholderOption = document.createElement("option");
+    placeholderOption.value = "";
+    placeholderOption.textContent = placeholder;
+    select.appendChild(placeholderOption);
+
+    values.forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+    });
+}
+
+function showFormError(message) {
+    orderError.textContent = message;
+    orderError.hidden = false;
+}
+
+function clearFormError() {
+    orderError.textContent = "";
+    orderError.hidden = true;
+}
+
+function setSubmitting(isSubmitting) {
+    orderSubmit.disabled = isSubmitting;
+    if (isSubmitting) {
+        orderSubmit.textContent = "Submitting…";
+        return;
+    }
+    orderSubmit.textContent =
+        orderType.value === "custom" ? "Submit Enquiry →" : "Place Order →";
+}
+
+function resetReferenceImage() {
+    referenceImage.value = "";
+    fileName.textContent = "Choose a JPEG, PNG or WebP image under 5 MB.";
+}
 
 
 // ==================================
 // OPEN ORDER MODAL
 // ==================================
 
-function openOrderModal(productName, type = "product") {
+function openOrderModal(product, type = "product") {
+    activeProduct =
+        type === "product" && product && typeof product === "object"
+            ? product
+            : null;
 
     orderForm.reset();
-
-    selectedProduct.value = productName;
-
-    orderType.value = type;
-
-    orderResult.hidden = true;
     orderForm.hidden = false;
+    orderResult.hidden = true;
+    clearFormError();
+
+    const name = activeProduct
+        ? activeProduct.name
+        : typeof product === "string"
+            ? product
+            : "Custom Product Enquiry";
+
+    selectedProduct.value = name;
+    orderType.value = type;
+    orderProductId.value = activeProduct?.id ?? "";
+
+    const sizes = Array.isArray(activeProduct?.sizes) ? activeProduct.sizes : [];
+    const colours = Array.isArray(activeProduct?.colours) ? activeProduct.colours : [];
+
+    fillOptions(orderSize, sizes, "Select a size");
+    fillOptions(orderColour, colours, "Select a colour");
+    orderSize.required = sizes.length > 0;
+    orderColour.required = colours.length > 0;
+    sizeGroup.hidden = sizes.length === 0;
+    colourGroup.hidden = colours.length === 0;
+    optionsRow.hidden = sizes.length === 0 && colours.length === 0;
 
     uploadGroup.hidden = type !== "custom";
+    resetReferenceImage();
 
-    fileName.textContent =
-        "Choose an image of what you want.";
+    const stockTracked =
+        activeProduct && Number.isInteger(activeProduct.quantity);
+    productQuantity.max = stockTracked
+        ? String(Math.max(activeProduct.quantity, 1))
+        : "99";
+    productQuantity.value = "1";
 
-    document.getElementById("modalTitle").textContent =
+    modalTitle.textContent =
+        type === "custom" ? "Custom Product Enquiry" : "Place Your Order";
+    modalDescription.textContent =
         type === "custom"
-            ? "Custom Product Enquiry"
-            : "Place Your Order";
+            ? "Tell us what you're looking for and we'll get back to you."
+            : "Enter your details and we'll get back to you.";
 
+    setSubmitting(false);
     orderModal.hidden = false;
-
     document.body.style.overflow = "hidden";
-
 }
 
 
@@ -79,36 +154,24 @@ function openOrderModal(productName, type = "product") {
 // ==================================
 
 function closeOrderModal() {
-
     orderModal.hidden = true;
-
     document.body.style.overflow = "";
-
+    activeProduct = null;
 }
 
+document.getElementById("closeModal").addEventListener("click", closeOrderModal);
+confirmDone.addEventListener("click", closeOrderModal);
 
-document.getElementById("closeModal")
-    .addEventListener("click", closeOrderModal);
-
-
-orderModal.addEventListener("click", event => {
-
+orderModal.addEventListener("click", (event) => {
     if (event.target === orderModal) {
         closeOrderModal();
     }
-
 });
 
-
-document.addEventListener("keydown", event => {
-
-    if (
-        event.key === "Escape" &&
-        !orderModal.hidden
-    ) {
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !orderModal.hidden) {
         closeOrderModal();
     }
-
 });
 
 
@@ -116,15 +179,9 @@ document.addEventListener("keydown", event => {
 // CUSTOM ENQUIRY
 // ==================================
 
-document.getElementById("customOrderBtn")
-    .addEventListener("click", () => {
-
-        openOrderModal(
-            "Custom Product Enquiry",
-            "custom"
-        );
-
-    });
+document.getElementById("customOrderBtn").addEventListener("click", () => {
+    openOrderModal("Custom Product Enquiry", "custom");
+});
 
 
 // ==================================
@@ -132,117 +189,140 @@ document.getElementById("customOrderBtn")
 // ==================================
 
 referenceImage.addEventListener("change", () => {
-
     const file = referenceImage.files[0];
 
     if (!file) {
-
-        fileName.textContent =
-            "Choose an image of what you want.";
-
+        resetReferenceImage();
         return;
-
     }
 
-    if (!file.type.startsWith("image/")) {
-
-        alert("Please select an image file.");
-
-        referenceImage.value = "";
-
+    if (!IMAGE_TYPES.includes(file.type)) {
+        resetReferenceImage();
+        fileName.textContent = "Please choose a JPEG, PNG or WebP image.";
         return;
-
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-
-        alert("Image must not exceed 5MB.");
-
-        referenceImage.value = "";
-
+    if (file.size > MAX_IMAGE_BYTES) {
+        resetReferenceImage();
+        fileName.textContent = "Image must not exceed 5 MB.";
         return;
-
     }
 
     fileName.textContent = file.name;
-
 });
 
 
 // ==================================
-// PREPARE ORDER MESSAGE
+// REFERENCE IMAGE UPLOAD
 // ==================================
 
-orderForm.addEventListener("submit", event => {
+async function uploadReferenceImage(file) {
+    const response = await fetch("/api/uploads/order-image", {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        credentials: "same-origin",
+        body: file,
+    });
 
+    let data = {};
+    try {
+        data = await response.json();
+    } catch {
+        data = {};
+    }
+
+    if (!response.ok || typeof data?.url !== "string") {
+        throw new Error(
+            data?.error || "Couldn't upload that image. Please try again."
+        );
+    }
+
+    return data.url;
+}
+
+
+// ==================================
+// SUBMIT ORDER
+// ==================================
+
+orderForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    clearFormError();
 
-    const customer = {
+    if (!orderForm.reportValidity()) return;
 
-        product: selectedProduct.value,
+    const type = orderType.value;
+    const name = customerName.value.trim();
+    const phone = customerPhone.value.trim();
 
-        type: orderType.value,
+    setSubmitting(true);
 
-        name: document.getElementById("customerName").value.trim(),
+    try {
+        let customImageUrl = "";
+        const file = referenceImage.files[0];
 
-        phone: document.getElementById("customerPhone").value.trim(),
+        if (type === "custom" && file) {
+            customImageUrl = await uploadReferenceImage(file);
+        }
 
-        address: document.getElementById("customerAddress").value.trim(),
+        const payload = {
+            type,
+            productId: type === "product" ? orderProductId.value : undefined,
+            customerName: name,
+            phone,
+            address: customerAddress.value.trim(),
+            quantity: Number(productQuantity.value),
+            size: sizeGroup.hidden ? "" : orderSize.value,
+            colour: colourGroup.hidden ? "" : orderColour.value,
+            notes: orderNotes.value.trim(),
+            customImageUrl,
+        };
 
-        quantity: document.getElementById("productQuantity").value,
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify(payload),
+        });
 
-        notes: document.getElementById("orderNotes").value.trim(),
+        let data = {};
+        try {
+            data = await response.json();
+        } catch {
+            data = {};
+        }
 
-        image: referenceImage.files[0]?.name || "No image uploaded"
+        if (!response.ok) {
+            throw new Error(
+                data?.error ||
+                    "We couldn't submit your order right now. Please try again."
+            );
+        }
 
-    };
+        const order = data?.order ?? {};
 
+        orderResultTitle.textContent =
+            type === "custom" ? "Enquiry received!" : "Order received!";
+        confirmName.textContent = name;
+        confirmSummary.textContent =
+            type === "custom"
+                ? "Your enquiry has been saved and sent to PopStore."
+                : "Your order has been saved and sent to PopStore.";
+        confirmReference.textContent = order.reference || "";
+        confirmFollowUp.textContent =
+            type === "custom"
+                ? "Our team will review your reference image and details, then contact you to discuss your custom piece."
+                : "Our team will confirm availability, delivery time and payment when we call.";
 
-    const message = `
-POPSTORE ${customer.type.toUpperCase()}
-
-Product: ${customer.product}
-
-Customer Name: ${customer.name}
-
-Phone: ${customer.phone}
-
-Delivery Address: ${customer.address}
-
-Quantity: ${customer.quantity}
-
-Additional Information: ${customer.notes}
-
-Reference Image: ${customer.image}
-
-Please contact me regarding this order.
-    `.trim();
-
-
-    // PREPARE WHATSAPP LINK
-
-    const whatsappNumber = ADMIN_WHATSAPP.replace(/\D/g, "");
-
-    whatsappOrder.href =
-        `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-
-
-    // PREPARE EMAIL LINK
-
-    const emailSubject = encodeURIComponent(
-        `PopStore Order - ${customer.product}`
-    );
-
-    const emailBody = encodeURIComponent(message);
-
-    emailOrder.href =
-        `mailto:${ADMIN_EMAIL}?subject=${emailSubject}&body=${emailBody}`;
-
-
-    // SHOW DELIVERY OPTIONS
-
-    orderForm.hidden = true;
-
-    orderResult.hidden = false;
-
+        orderForm.hidden = true;
+        orderResult.hidden = false;
+        orderModal.querySelector(".order-modal").scrollTop = 0;
+    } catch (error) {
+        showFormError(
+            error?.message ||
+                "We couldn't submit your order right now. Please try again."
+        );
+    } finally {
+        setSubmitting(false);
+    }
 });

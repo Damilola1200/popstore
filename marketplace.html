@@ -183,77 +183,93 @@
 
             <h2 id="modalTitle">Place Your Order</h2>
 
-            <p class="modal-description">
+            <p class="modal-description" id="modalDescription">
                 Enter your details and we'll get back to you.
             </p>
 
             <form id="orderForm">
 
                 <input type="hidden" id="orderType" value="product">
+                <input type="hidden" id="orderProductId" value="">
 
                 <div class="form-group">
                     <label for="selectedProduct">Product / Enquiry</label>
                     <input type="text" id="selectedProduct" name="product" readonly required>
                 </div>
 
+                <div class="form-row" id="optionsRow" hidden>
+                    <div class="form-group" id="sizeGroup" hidden>
+                        <label for="orderSize">Size *</label>
+                        <select id="orderSize" name="size"></select>
+                    </div>
+                    <div class="form-group" id="colourGroup" hidden>
+                        <label for="orderColour">Colour *</label>
+                        <select id="orderColour" name="colour"></select>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="customerName">Full Name *</label>
-                    <input type="text" id="customerName" name="name" placeholder="Your full name" required>
+                    <input type="text" id="customerName" name="name" placeholder="Your full name" maxlength="100" required>
                 </div>
 
                 <div class="form-group">
                     <label for="customerPhone">Phone Number *</label>
-                    <input type="tel" id="customerPhone" name="phone" placeholder="+234..." required>
+                    <input type="tel" id="customerPhone" name="phone" placeholder="+234..." maxlength="20" required>
                 </div>
 
                 <div class="form-group">
                     <label for="customerAddress">Delivery Address *</label>
-                    <textarea id="customerAddress" name="address" rows="3"
+                    <textarea id="customerAddress" name="address" rows="3" maxlength="400"
                         placeholder="Enter your full delivery address" required></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label for="productQuantity">Quantity</label>
-                    <input type="number" id="productQuantity" name="quantity" value="1" min="1" required>
+                    <label for="productQuantity">Quantity *</label>
+                    <input type="number" id="productQuantity" name="quantity" value="1" min="1" max="99" step="1" required>
                 </div>
 
                 <div class="form-group">
                     <label for="orderNotes">Additional Information</label>
-                    <textarea id="orderNotes" name="notes" rows="3"
+                    <textarea id="orderNotes" name="notes" rows="3" maxlength="1000"
                         placeholder="Size, colour, preferences or other details..."></textarea>
                 </div>
 
                 <div class="form-group" id="uploadGroup" hidden>
                     <label for="referenceImage">Upload Reference Image</label>
-                    <input type="file" id="referenceImage" accept="image/*">
-                    <small id="fileName">Choose an image of what you want.</small>
+                    <input type="file" id="referenceImage" accept="image/jpeg,image/png,image/webp">
+                    <small id="fileName">Choose a JPEG, PNG or WebP image under 5 MB.</small>
                 </div>
 
-                <button type="submit" class="btn btn-primary submit-order">
-                    Prepare My Order →
+                <p class="form-error" id="orderError" role="alert" hidden></p>
+
+                <button type="submit" class="btn btn-primary submit-order" id="orderSubmit">
+                    Place Order →
                 </button>
 
             </form>
 
-            <div class="order-result" id="orderResult" hidden>
+            <div class="order-result" id="orderResult" hidden aria-live="polite">
 
-                <h3>Your order details are ready!</h3>
+                <h3 id="orderResultTitle">Order received!</h3>
 
                 <p>
-                    Choose how you want to send your enquiry to PopStore.
+                    Thank you, <strong id="confirmName"></strong>. <span id="confirmSummary">Your order has been saved and sent to PopStore.</span>
                 </p>
 
-                <a href="#" id="whatsappOrder" class="btn btn-primary" target="_blank" rel="noopener">
-                    Send via WhatsApp
-                </a>
+                <p>
+                    Your order reference is <strong id="confirmReference" class="order-reference"></strong>. Keep it handy when you contact us about this order.
+                </p>
 
-                <a href="#" id="emailOrder" class="btn btn-outline">
-                    Send via Email
-                </a>
+                <p id="confirmFollowUp"></p>
 
                 <p class="result-note">
-                    Your enquiry is not submitted until you send it.
+                    PopStore will contact you on the phone number you provided to confirm your delivery details.
                 </p>
+
+                <button type="button" class="btn btn-primary submit-order" id="confirmDone">
+                    Done
+                </button>
 
             </div>
 
