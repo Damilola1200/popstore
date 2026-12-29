@@ -1,6 +1,50 @@
 .sales-panel { min-width: 0; }
 .status-panel { min-width: 0; }
 .lower-grid .panel { min-width: 0; }
+
+.dashboard-retry { margin-top: 14px; }
+
+/* Order status breakdown */
+.status-breakdown { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.status-row { display: grid; gap: 6px; }
+.status-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.status-name { color: var(--muted); font-size: 11px; font-weight: 600; }
+.status-count { font-family: var(--display-font); font-size: 16px; font-weight: 600; line-height: 1; }
+.status-track { height: 6px; overflow: hidden; border-radius: 999px; background: var(--soft); }
+.status-track > span { display: block; height: 100%; border-radius: inherit; background: var(--chocolate); }
+.status-row[data-status="processing"] .status-track > span { background: var(--clay); }
+.status-row[data-status="shipped"] .status-track > span { background: var(--clay); opacity: 0.72; }
+.status-row[data-status="delivered"] .status-track > span { background: var(--chocolate); opacity: 0.72; }
+.status-row[data-status="cancelled"] .status-track > span { background: var(--muted); }
+
+/* Recent orders */
+.recent-orders { display: grid; margin: 0; padding: 0; list-style: none; }
+.recent-order + .recent-order { border-top: 1px solid var(--line); }
+.recent-order-link { display: grid; gap: 4px; margin: 0 -8px; padding: 11px 8px; border-radius: 14px; transition: background 160ms ease; }
+.recent-order + .recent-order .recent-order-link { padding-top: 13px; }
+.recent-order-link:hover { background: rgba(235, 220, 195, 0.38); }
+.recent-order-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.recent-order-ref { font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+.recent-order-customer { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.recent-order-meta { color: var(--muted); font-size: 10px; }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(235, 220, 195, 0.8);
+  color: var(--chocolate);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status-pill[data-status="confirmed"] { background: var(--soft); color: var(--ink); }
+.status-pill[data-status="processing"] { background: rgba(168, 90, 42, 0.14); color: var(--clay); }
+.status-pill[data-status="shipped"] { background: var(--biscuit); color: var(--chocolate); }
+.status-pill[data-status="delivered"] { background: var(--soft); color: var(--ink); }
+.status-pill[data-status="cancelled"] { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+
 @media (max-width: 780px) {
   .sales-chart { height: 176px; }
 }
