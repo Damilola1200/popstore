@@ -187,8 +187,6 @@ orderForm.addEventListener("submit", event => {
 
         phone: document.getElementById("customerPhone").value.trim(),
 
-        email: document.getElementById("customerEmail").value.trim(),
-
         address: document.getElementById("customerAddress").value.trim(),
 
         quantity: document.getElementById("productQuantity").value,
@@ -208,8 +206,6 @@ Product: ${customer.product}
 Customer Name: ${customer.name}
 
 Phone: ${customer.phone}
-
-Email: ${customer.email}
 
 Delivery Address: ${customer.address}
 
