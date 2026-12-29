@@ -17,6 +17,7 @@ const {
   requireAdmin,
 } = require("./lib/auth");
 const catalogRouter = require("./lib/catalog");
+const ordersRouter = require("./lib/orders");
 
 const app = express();
 const ROOT = __dirname;
@@ -207,6 +208,7 @@ app.post(
 );
 
 app.use("/api", catalogRouter);
+app.use("/api", ordersRouter);
 
 const PUBLIC_PAGES = {
   "/": "index.html",
@@ -341,7 +343,10 @@ app.use((error, req, res, _next) => {
     return res.status(400).json({ error: "Invalid JSON body" });
   }
   if (error?.type === "entity.too.large") {
-    return res.status(413).json({ error: "Image is too large. Upload one under 4 MB." });
+    const message = req.path === "/api/uploads/order-image"
+      ? "Image is too large. Upload one under 5 MB."
+      : "Image is too large. Upload one under 4 MB.";
+    return res.status(413).json({ error: message });
   }
   if (req.path.startsWith("/api/")) {
     return res.status(500).json({ error: "Server error" });

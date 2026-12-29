@@ -49,6 +49,8 @@ function displayProducts() {
             ? `<span class="product-tag">${escapeHtml(product.tag)}</span>`
             : "";
 
+        const soldOut = Number.isInteger(product.quantity) && product.quantity <= 0;
+
         return `<article class="market-card">
             <div class="market-card-image">
                 ${image}
@@ -59,8 +61,8 @@ function displayProducts() {
                 <h3>${escapeHtml(product.name)}</h3>
                 <p>${escapeHtml(product.description || "")}</p>
                 <div class="product-price">${escapeHtml(formatPrice(product.price))}</div>
-                <button class="order-button" type="button" data-product-id="${escapeHtml(product.id)}">
-                    Order Now →
+                <button class="order-button" type="button" data-product-id="${escapeHtml(product.id)}"${soldOut ? " disabled" : ""}>
+                    ${soldOut ? "Out of Stock" : "Order Now →"}
                 </button>
             </div>
         </article>`;
@@ -114,7 +116,7 @@ if (productGrid) {
             (item) => String(item.id) === String(button.dataset.productId)
         );
         if (product && typeof openOrderModal === "function") {
-            openOrderModal(product.name, "product");
+            openOrderModal(product, "product");
         }
     });
 }
